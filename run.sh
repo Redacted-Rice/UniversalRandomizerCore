@@ -18,26 +18,36 @@ while [[ $# -gt 0 ]]; do
 done
 
 stylua_bin() {
-	local v="${STYLUA_VERSION:-2.6.0}" root="$(pwd)" bundled="${root}/build/stylua/${v}/stylua"
+	local v="${STYLUA_VERSION:-2.6.0}"
+	local root bundled
+	root="$(pwd)"
+	bundled="${root}/build/stylua/${v}/stylua"
 	if [[ -n "${STYLUA:-}" && -f "${STYLUA}" ]]; then
 		echo "${STYLUA}"
-	elif command -v stylua >/dev/null 2>&1; then
-		command -v stylua
-	elif [[ -f "${bundled}" ]]; then
-		echo "${bundled}"
-	elif [[ -f "${bundled}.exe" ]]; then
-		echo "${bundled}.exe"
-	else
-		echo "StyLua not found. Run ./install-dev.sh or install-dev.bat" >&2
-		exit 1
+		return 0
 	fi
+	if command -v stylua >/dev/null 2>&1; then
+		command -v stylua
+		return 0
+	fi
+	if [[ -f "${bundled}" ]]; then
+		echo "${bundled}"
+		return 0
+	fi
+	if [[ -f "${bundled}.exe" ]]; then
+		echo "${bundled}.exe"
+		return 0
+	fi
+	echo "StyLua not found. Run ./install-dev.sh or install-dev.bat" >&2
+	return 1
 }
 
-if [[ "${MODE}" == "format_apply" ]]; then
-	exec "$(stylua_bin)" --config-path .stylua.toml randomizer spec example.lua
-fi
-if [[ "${MODE}" == "format_check" ]]; then
-	exec "$(stylua_bin)" --check --config-path .stylua.toml randomizer spec example.lua
+if [[ "${MODE}" == "format_apply" || "${MODE}" == "format_check" ]]; then
+	STYLUA_BIN="$(stylua_bin)" || exit 1
+	if [[ "${MODE}" == "format_apply" ]]; then
+		exec "${STYLUA_BIN}" --config-path .stylua.toml randomizer spec example.lua
+	fi
+	exec "${STYLUA_BIN}" --check --config-path .stylua.toml randomizer spec example.lua
 fi
 
 if [[ -n "${LUA52_ROOT:-}" && -d "${LUA52_ROOT}/bin" ]]; then
