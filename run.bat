@@ -64,9 +64,9 @@ if errorlevel 1 (
 	)
 )
 
-for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --lr-path') do set "LR_LUA_PATH=%%P"
-for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --lr-cpath') do set "LR_LUA_CPATH=%%P"
-for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --lr-bin') do set "LR_BIN=%%P"
+for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --local --lr-path') do set "LR_LUA_PATH=%%P"
+for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --local --lr-cpath') do set "LR_LUA_CPATH=%%P"
+for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --local --lr-bin') do set "LR_BIN=%%P"
 
 set "LUA_PATH=!LR_LUA_PATH!;.\?.lua;.\?\init.lua"
 set "LUA_CPATH=!LR_LUA_CPATH!;.\?.dll"

@@ -23,6 +23,17 @@ for rock in busted luacov luacheck; do
 	luarocks install --lua-version=5.2 --local "${rock}"
 done
 
+LR_BIN="$(luarocks path --lua-version=5.2 --local --lr-bin)"
+export PATH="${LR_BIN}:${PATH}"
+command -v busted >/dev/null || {
+	echo "busted not on PATH after luarocks install (PATH=${LR_BIN})" >&2
+	exit 1
+}
+command -v luacheck >/dev/null || {
+	echo "luacheck not on PATH after luarocks install" >&2
+	exit 1
+}
+
 v="${STYLUA_VERSION:-2.6.0}"
 dir="${REPO_ROOT}/build/stylua/${v}"
 bin="${dir}/stylua"
