@@ -661,7 +661,7 @@ describe("List Module", function()
                 { name = "a", n = 0 },
                 { name = "b", n = 1 },
             })
-            local result = list:flatMapNTimes("n", function(item, index)
+            local result = list:flatMapNTimes("n", function(item, _index)
                 return item.name
             end):toTable()
             assert.are.same({ "b" }, result)

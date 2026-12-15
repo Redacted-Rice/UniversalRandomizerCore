@@ -3,7 +3,6 @@
 
 describe("ChangeDetector Module", function()
     local changedetector
-    local randomizer
 
     -- Helper to suppress print output for tests that expect warnings or errors
     local function withSuppressedOutput(fn)
@@ -44,7 +43,6 @@ describe("ChangeDetector Module", function()
 
     setup(function()
         changedetector = require("randomizer.changedetector")
-        randomizer = require("randomizer")
     end)
 
     before_each(function()
@@ -131,7 +129,6 @@ describe("ChangeDetector Module", function()
             end)
             assert.are.equal(0, #changedetector.getMonitoredEntryNames())
 
-            local objects = { { value = 1 } }
             withSuppressedOutput(function()
                 changedetector.monitor("test", objects, nil)
             end)

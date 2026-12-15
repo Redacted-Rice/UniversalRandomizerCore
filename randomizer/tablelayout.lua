@@ -240,16 +240,14 @@ function tablelayout._buildChangeColumns(entry)
     end
 
     for _, field in ipairs(entry.fields) do
-        if field.changeDisplay == "summary" then
-            -- tracked for diffs but rolled into a summaryGroup column instead of From/To
-        elseif field.changeDisplay == "summaryGroup" then
+        if field.changeDisplay == "summaryGroup" then
             table.insert(columns, {
                 role = "summary",
                 fieldKey = field.key,
                 header = field.header,
                 align = field.align,
             })
-        else
+        elseif field.changeDisplay ~= "summary" then
             table.insert(columns, {
                 role = "from",
                 fieldKey = field.key,

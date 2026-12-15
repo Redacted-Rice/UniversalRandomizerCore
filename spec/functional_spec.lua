@@ -176,20 +176,17 @@ describe("Functional Tests - Typical Use Cases", function()
                 assert.is_not_nil(entity.damage)
 
                 if entity.type == "WARRIOR" then
-                    assert.is_true(
-                        (entity.defense == 15 and entity.damage == 20) or (entity.defense == 18 and entity.damage == 22),
-                        "Warrior stats should match original tuple"
-                    )
+                    local warriorOk = (entity.defense == 15 and entity.damage == 20)
+                        or (entity.defense == 18 and entity.damage == 22)
+                    assert.is_true(warriorOk, "Warrior stats should match original tuple")
                 elseif entity.type == "MAGE" then
-                    assert.is_true(
-                        (entity.defense == 8 and entity.damage == 30) or (entity.defense == 10 and entity.damage == 28),
-                        "Mage stats should match original tuple"
-                    )
+                    local mageOk = (entity.defense == 8 and entity.damage == 30)
+                        or (entity.defense == 10 and entity.damage == 28)
+                    assert.is_true(mageOk, "Mage stats should match original tuple")
                 elseif entity.type == "ROGUE" then
-                    assert.is_true(
-                        (entity.defense == 12 and entity.damage == 25) or (entity.defense == 14 and entity.damage == 27),
-                        "Rogue stats should match original tuple"
-                    )
+                    local rogueOk = (entity.defense == 12 and entity.damage == 25)
+                        or (entity.defense == 14 and entity.damage == 27)
+                    assert.is_true(rogueOk, "Rogue stats should match original tuple")
                 end
             end
 

@@ -520,7 +520,7 @@ describe("Group Module", function()
                 line3 = { "d", "e" },
             }, { "line1", "line2", "line3" })
 
-            local byShape = grouped:remap(function(key, list)
+            local byShape = grouped:remap(function(_key, list)
                 local shape = list:size() == 2 and "pair" or "single"
                 return shape, list
             end)

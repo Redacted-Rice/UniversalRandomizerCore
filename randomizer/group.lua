@@ -117,8 +117,8 @@ function Group.fromField(list, groupingFnOrField, valueFnOrField)
 
     local selected = {}
     local keyOrder = {}
-    grouped:each(function(key, list)
-        selected[key] = list:select(valueFnOrField, key)
+    grouped:each(function(key, keyList)
+        selected[key] = keyList:select(valueFnOrField, key)
         table.insert(keyOrder, key)
     end)
     return Group.new(selected, keyOrder)
