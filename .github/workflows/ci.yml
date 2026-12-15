@@ -25,6 +25,10 @@ jobs:
         id: format_check
         run: ./run.sh -F
 
+      - name: staticCheck
+        id: static_check
+        run: ./run.sh -s
+
       - name: test
         id: test
         run: ./run.sh -t
@@ -38,5 +42,6 @@ jobs:
             echo "| Step | Outcome |"
             echo "|------|---------|"
             echo "| \`formatCheck\` | ${{ steps.format_check.outcome }} |"
+            echo "| \`staticCheck\` | ${{ steps.static_check.outcome }} |"
             echo "| \`test\` | ${{ steps.test.outcome }} |"
           } >> "${GITHUB_STEP_SUMMARY}"

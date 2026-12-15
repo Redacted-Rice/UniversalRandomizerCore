@@ -314,7 +314,7 @@ Modes (`run.sh` flags - anything else is passed through to **busted** or **luach
 |------|--------|
 | `-t` | Run tests with **busted** (default when no mode flag is given) |
 | `-c` | Run tests with **busted** and coverage (`luacov`) |
-| `-s` | Run **luacheck** static analysis on the tree |
+| `-s` | Run **luacheck** on `randomizer`, `spec`, `example.lua` (fails on warnings or errors) |
 | `-f` | Apply **StyLua** formatting (`randomizer/`, `spec/`, `example.lua`) |
 | `-F` | Verify **StyLua** formatting (CI `formatCheck`) |
 
@@ -434,4 +434,4 @@ run.bat -s
 
 CI runs the following:
 
-`.github/workflows/ci.yml`: `./install-dev.sh --with-system-deps`, then `./run.sh -F` and `./run.sh -t`.
+`.github/workflows/ci.yml`: `./install-dev.sh --with-system-deps`, then `./run.sh -F`, `./run.sh -s`, and `./run.sh -t`. Luacheck exits with code 1 when there are warnings, so CI treats warnings as failures until relaxed via config or workflow.

@@ -70,7 +70,12 @@ case "${MODE}" in
 			echo "luacheck not found. Run ./install-dev.sh or install-dev.bat." >&2
 			exit 1
 		}
-		if [[ ${#ARGS[@]} -eq 0 ]]; then exec luacheck .; else exec luacheck "${ARGS[@]}"; fi
+		# Luacheck exits 1 on warnings, 2 on errors; set -e fails CI/local -s on any warning.
+		if [[ ${#ARGS[@]} -eq 0 ]]; then
+			exec luacheck randomizer spec example.lua
+		else
+			exec luacheck "${ARGS[@]}"
+		fi
 		;;
 	coverage)
 		command -v busted >/dev/null || {

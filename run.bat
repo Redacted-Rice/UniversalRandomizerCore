@@ -6,7 +6,7 @@ REM Run tests, coverage, static analysis, or StyLua with Lua 5.2 (matches Luaj i
 REM Usage: run.bat [-t|-c|-s|-f|-F] [extra args...]
 REM   -t  run tests with busted (default); extra args go to busted (e.g. -r unit, spec paths)
 REM   -c  run busted with coverage (luacov)
-REM   -s  run luacheck static analysis
+REM   -s  run luacheck static analysis (non-zero exit on any warning)
 REM   -f  apply StyLua formatting (randomizer, spec, example.lua)
 REM   -F  verify StyLua formatting (formatCheck)
 REM StyLua: install-dev.bat, build\stylua\, PATH, or STYLUA. Same flags as run.sh.
@@ -57,7 +57,7 @@ if exist "!LUA52_ROOT!\bin\lua52.exe" (
 
 where lua52 >nul 2>&1
 if errorlevel 1 (
-	where lua5.2 >nul 2>&1
+	where "lua5.2.exe" >nul 2>&1
 	if errorlevel 1 (
 		echo lua5.2 not found. Install Lua 5.2 and add lua52 to PATH. 1>&2
 		exit /b 1
@@ -109,15 +109,13 @@ exit /b 0
 :run_static
 where luacheck >nul 2>&1
 if errorlevel 1 (
-	echo luacheck not found. Run install-dev.bat (see README). 1>&2
+	echo luacheck not found. Run install-dev.bat or see README. 1>&2
 	exit /b 1
 )
-if "!ARGS!"=="" (
-	call luacheck .
-) else (
-	call luacheck !ARGS!
-)
-exit /b %ERRORLEVEL%
+set "LUACHECK_TARGET=randomizer spec example.lua"
+if not "!ARGS!"=="" set "LUACHECK_TARGET=!ARGS!"
+luacheck !LUACHECK_TARGET!
+exit /b !ERRORLEVEL!
 
 :run_coverage
 where busted >nul 2>&1
