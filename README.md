@@ -10,7 +10,7 @@ Lua based randomization functions to support randomizing arbitrary lists of obje
 - Pools and Grouped Pools: Lists and Groups for batch `useToRandomize`, plus stateful `Pool` / `KeyedPools` for one draw at a time
 - Hybrid API: Works with both wrapper objects and plain tables
 - Type-Safe: Built-in validation and helpful error messages
-- Reproducible: Uses randomization built in to lua which supports seeds
+- Reproducible: `randomizer.setSeed` drives a portable MSVC style LCG as Lua 5.2's rand is not platform agnostic
 
 Note: Performances, both speed and for large data sets, was not considered
 
@@ -223,6 +223,10 @@ local filtered = itemPools
 ### Change Detection
 
 `randomizer.changedetector` tracks field values on objects you register. Call `takeSnapshots()` before randomizing and `detectChanges()` after to see what changed. Table fields are snapshotted as copies so in-place edits still show up.
+
+### Seeds and reproducibility
+
+Call `randomizer.setSeed(number)` before randomized operations. The library uses a portable MSVC style linear congruential generator (LCG), not built in Lua Random as that is not consistent across platforms.
 
 ### How Randomization Works
 

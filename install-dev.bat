@@ -17,6 +17,17 @@ for %%R in (busted luacov luacheck) do (
 	if errorlevel 1 exit /b %ERRORLEVEL%
 )
 
+for /f "delims=" %%P in ('luarocks path --lua-version^=5.2 --local --lr-bin') do set "LR_BIN=%%P"
+set "PATH=!LR_BIN!;!PATH!"
+where busted >nul 2>&1 || (
+	echo busted not on PATH after luarocks install ^(PATH=!LR_BIN!^) 1>&2
+	exit /b 1
+)
+where luacheck >nul 2>&1 || (
+	echo luacheck not on PATH after luarocks install 1>&2
+	exit /b 1
+)
+
 set "STYLUA_BIN=%~dp0build\stylua\!STYLUA_VERSION!\stylua.exe"
 if not exist "!STYLUA_BIN!" (
 	if not exist "%~dp0build\stylua\!STYLUA_VERSION!" mkdir "%~dp0build\stylua\!STYLUA_VERSION!"
