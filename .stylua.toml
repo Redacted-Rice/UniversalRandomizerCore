@@ -1,0 +1,6 @@
+# StyLua for lua files
+column_width = 120
+indent_type = "Spaces"
+indent_width = 4
+line_endings = "Unix"
+syntax = "All"

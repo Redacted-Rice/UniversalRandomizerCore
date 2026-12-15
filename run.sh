@@ -1,84 +1,67 @@
 #!/usr/bin/env bash
-# Run tests, coverage, or static analysis with Lua 5.2 (matches Luaj 3.x used by URJava).
-# Usage: ./run.sh [-t|-c|-s] [busted args...]
-#   -t  run tests (default)
-#   -c  run tests with coverage
-#   -s  run luacheck static analysis
+# ./run.sh [-t|-c|-s|-f|-F] [args for busted/luacheck...]
+# Windows: use run.bat
 set -euo pipefail
-
 cd "$(dirname "$0")"
 
 MODE="test"
 ARGS=()
-
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-		-t)
-			MODE="test"
-			shift
-			;;
-		-c)
-			MODE="coverage"
-			shift
-			;;
-		-s)
-			MODE="static"
-			shift
-			;;
-		*)
-			ARGS+=("$1")
-			shift
-			;;
+		-t) MODE="test"; shift ;;
+		-c) MODE="coverage"; shift ;;
+		-s) MODE="static"; shift ;;
+		-f) MODE="format_apply"; shift ;;
+		-F) MODE="format_check"; shift ;;
+		*) ARGS+=("$1"); shift ;;
 	esac
 done
 
-# Use local Lua 5.2 install when present (override with LUA52_ROOT)
-LUA52_ROOT="${LUA52_ROOT:-${HOME}/.lua52}"
-if [[ -x "${LUA52_ROOT}/bin/lua5.2" ]] || [[ -x "${LUA52_ROOT}/bin/lua52" ]]; then
+stylua_bin() {
+	local v="${STYLUA_VERSION:-2.6.0}" root="$(pwd)" bundled="${root}/build/stylua/${v}/stylua"
+	if [[ -n "${STYLUA:-}" && -f "${STYLUA}" ]]; then
+		echo "${STYLUA}"
+	elif command -v stylua >/dev/null 2>&1; then
+		command -v stylua
+	elif [[ -f "${bundled}" ]]; then
+		echo "${bundled}"
+	elif [[ -f "${bundled}.exe" ]]; then
+		echo "${bundled}.exe"
+	else
+		echo "StyLua not found. Run ./install-dev.sh or install-dev.bat" >&2
+		exit 1
+	fi
+}
+
+if [[ "${MODE}" == "format_apply" ]]; then
+	exec "$(stylua_bin)" --config-path .stylua.toml randomizer spec example.lua
+fi
+if [[ "${MODE}" == "format_check" ]]; then
+	exec "$(stylua_bin)" --check --config-path .stylua.toml randomizer spec example.lua
+fi
+
+if [[ -n "${LUA52_ROOT:-}" && -d "${LUA52_ROOT}/bin" ]]; then
 	export PATH="${LUA52_ROOT}/bin:${LUA52_ROOT}/lib:${PATH}"
 fi
-
-if ! command -v lua5.2 >/dev/null 2>&1 && ! command -v lua52 >/dev/null 2>&1; then
-	echo "lua5.2 not found. On Debian/Ubuntu: sudo apt install lua5.2 liblua5.2-dev" >&2
-	echo "Or install Lua 5.2 and set LUA52_ROOT." >&2
+command -v luarocks >/dev/null || {
+	echo "Run ./install-dev.sh or install-dev.bat first." >&2
 	exit 1
-fi
-
+}
 eval "$(luarocks path --lua-version=5.2)"
-export LUA_PATH="${LUA_PATH};./?.lua;./?/init.lua"
-export LUA_CPATH="${LUA_CPATH};./?.dll"
+export LUA_PATH="${LUA_PATH:-};./?.lua;./?/init.lua"
+export LUA_CPATH="${LUA_CPATH:-};./?.dll"
 
 case "${MODE}" in
 	static)
-		if ! command -v luacheck >/dev/null 2>&1; then
-			echo "luacheck not found for Lua 5.2. Install dev tools:" >&2
-			echo "  luarocks install --lua-version=5.2 --local luacheck" >&2
-			exit 1
-		fi
-		if [[ ${#ARGS[@]} -eq 0 ]]; then
-			exec luacheck .
-		else
-			exec luacheck "${ARGS[@]}"
-		fi
+		command -v luacheck >/dev/null || exit 1
+		if [[ ${#ARGS[@]} -eq 0 ]]; then exec luacheck .; else exec luacheck "${ARGS[@]}"; fi
 		;;
 	coverage)
-		if ! command -v busted >/dev/null 2>&1; then
-			echo "busted not found for Lua 5.2. Install dev tools:" >&2
-			echo "  luarocks install --lua-version=5.2 --local busted" >&2
-			echo "  luarocks install --lua-version=5.2 --local luacov" >&2
-			echo "  luarocks install --lua-version=5.2 --local luacheck" >&2
-			exit 1
-		fi
-		exec busted --coverage "${ARGS[@]}"
+		command -v busted >/dev/null || exit 1
+		if [[ ${#ARGS[@]} -eq 0 ]]; then exec busted --coverage; else exec busted --coverage "${ARGS[@]}"; fi
 		;;
 	test)
-		if ! command -v busted >/dev/null 2>&1; then
-			echo "busted not found for Lua 5.2. Install dev tools:" >&2
-			echo "  luarocks install --lua-version=5.2 --local busted" >&2
-			echo "  luarocks install --lua-version=5.2 --local luacov" >&2
-			echo "  luarocks install --lua-version=5.2 --local luacheck" >&2
-			exit 1
-		fi
-		exec busted "${ARGS[@]}"
+		command -v busted >/dev/null || exit 1
+		if [[ ${#ARGS[@]} -eq 0 ]]; then exec busted; else exec busted "${ARGS[@]}"; fi
 		;;
 esac
