@@ -15,7 +15,7 @@ local changedetector = require("randomizer.changedetector")
 local randomizer = {}
 randomizer._VERSION = "0.9.0"
 randomizer._DESCRIPTION =
-	"Lua based randomization functions to support randomizing arbitrary lists of objects and their parameters"
+    "Lua based randomization functions to support randomizing arbitrary lists of objects and their parameters"
 
 --- set random seed for reproducibility
 -- @function setSeed
@@ -68,15 +68,15 @@ randomizer.groupFromField = Group.fromField
 -- @param ... additional arguments passed to userandomize
 -- @return the modified toRandomize table
 function randomizer.randomize(toRandomize, pool, ...)
-	assert(type(toRandomize) == "table", "Expected table for toRandomize, got " .. type(toRandomize))
+    assert(type(toRandomize) == "table", "Expected table for toRandomize, got " .. type(toRandomize))
 
-	if utils.isList(pool) or utils.isGroup(pool) then
-		return pool:useToRandomize(toRandomize, ...)
-	elseif type(pool) == "table" then
-		return List.new(pool):useToRandomize(toRandomize, ...)
-	else
-		error("Expected List, Group, or table for pool, got " .. type(pool))
-	end
+    if utils.isList(pool) or utils.isGroup(pool) then
+        return pool:useToRandomize(toRandomize, ...)
+    elseif type(pool) == "table" then
+        return List.new(pool):useToRandomize(toRandomize, ...)
+    else
+        error("Expected List, Group, or table for pool, got " .. type(pool))
+    end
 end
 
 --- list class
