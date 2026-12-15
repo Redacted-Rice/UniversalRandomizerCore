@@ -57,21 +57,33 @@ command -v luarocks >/dev/null || {
 	echo "Run ./install-dev.sh or install-dev.bat first." >&2
 	exit 1
 }
-eval "$(luarocks path --lua-version=5.2)"
-export LUA_PATH="${LUA_PATH:-};./?.lua;./?/init.lua"
-export LUA_CPATH="${LUA_CPATH:-};./?.dll"
+LR_LUA_PATH="$(luarocks path --lua-version=5.2 --lr-path)"
+LR_LUA_CPATH="$(luarocks path --lua-version=5.2 --lr-cpath)"
+LR_BIN="$(luarocks path --lua-version=5.2 --lr-bin)"
+export LUA_PATH="${LR_LUA_PATH};./?.lua;./?/init.lua"
+export LUA_CPATH="${LR_LUA_CPATH};./?.dll"
+export PATH="${LR_BIN}:${PATH}"
 
 case "${MODE}" in
 	static)
-		command -v luacheck >/dev/null || exit 1
+		command -v luacheck >/dev/null || {
+			echo "luacheck not found. Run ./install-dev.sh or install-dev.bat." >&2
+			exit 1
+		}
 		if [[ ${#ARGS[@]} -eq 0 ]]; then exec luacheck .; else exec luacheck "${ARGS[@]}"; fi
 		;;
 	coverage)
-		command -v busted >/dev/null || exit 1
+		command -v busted >/dev/null || {
+			echo "busted not found. Run ./install-dev.sh or install-dev.bat." >&2
+			exit 1
+		}
 		if [[ ${#ARGS[@]} -eq 0 ]]; then exec busted --coverage; else exec busted --coverage "${ARGS[@]}"; fi
 		;;
 	test)
-		command -v busted >/dev/null || exit 1
+		command -v busted >/dev/null || {
+			echo "busted not found. Run ./install-dev.sh or install-dev.bat." >&2
+			exit 1
+		}
 		if [[ ${#ARGS[@]} -eq 0 ]]; then exec busted; else exec busted "${ARGS[@]}"; fi
 		;;
 esac
