@@ -4,6 +4,30 @@
 
 local utils = {}
 
+local bit32 = require("bit32")
+local floor = math.floor
+
+local _seeded_rng = nil
+local RAND_MAX = 32767
+
+local function seeded_rng_step(state)
+    state[1] = bit32.band(state[1] * 214013 + 2531011, 0xffffffff)
+end
+
+local function seeded_rng_discard(state)
+    seeded_rng_step(state)
+end
+
+function utils.randomInRange(lo, hi)
+    if _seeded_rng == nil then
+        return math.random(lo, hi)
+    end
+    seeded_rng_step(_seeded_rng)
+    local r = bit32.band(bit32.rshift(_seeded_rng[1], 16), 0x7fff)
+    local rn = (r % RAND_MAX) / RAND_MAX
+    return floor(rn * (hi - lo + 1)) + lo
+end
+
 --- fisher yates shuffle in place
 -- luas built in shuffle can behave oddly this is guaranteed unbiased
 -- @param tbl table to shuffle
@@ -12,7 +36,7 @@ function utils.shuffle(tbl)
     assert(type(tbl) == "table", "Expected table, got " .. type(tbl))
 
     for i = #tbl, 2, -1 do
-        local j = math.random(1, i)
+        local j = utils.randomInRange(1, i)
         tbl[i], tbl[j] = tbl[j], tbl[i]
     end
 
@@ -300,7 +324,8 @@ end
 --- set underlying random seed for reproducibility
 -- @param seed number to use as random seed
 function utils.setSeed(seed)
-    math.randomseed(seed)
+    _seeded_rng = { bit32.band(seed, 0xffffffff) }
+    seeded_rng_discard(_seeded_rng)
 end
 
 --- get or consume a random element from a table
@@ -320,7 +345,7 @@ function utils.randomElement(tbl, drawOptions)
         return nil
     end
 
-    local pick = math.random(1, #tbl)
+    local pick = utils.randomInRange(1, #tbl)
     local element = tbl[pick]
     if drawOptions.consumesSelected then
         table.remove(tbl, pick)
