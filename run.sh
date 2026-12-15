@@ -57,9 +57,9 @@ command -v luarocks >/dev/null || {
 	echo "Run ./install-dev.sh or install-dev.bat first." >&2
 	exit 1
 }
-LR_LUA_PATH="$(luarocks path --lua-version=5.2 --lr-path)"
-LR_LUA_CPATH="$(luarocks path --lua-version=5.2 --lr-cpath)"
-LR_BIN="$(luarocks path --lua-version=5.2 --lr-bin)"
+LR_LUA_PATH="$(luarocks path --lua-version=5.2 --local --lr-path)"
+LR_LUA_CPATH="$(luarocks path --lua-version=5.2 --local --lr-cpath)"
+LR_BIN="$(luarocks path --lua-version=5.2 --local --lr-bin)"
 export LUA_PATH="${LR_LUA_PATH};./?.lua;./?/init.lua"
 export LUA_CPATH="${LR_LUA_CPATH};./?.dll"
 export PATH="${LR_BIN}:${PATH}"
