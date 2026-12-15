@@ -717,12 +717,11 @@ describe("Utils Module", function()
             local randomizer = require("randomizer")
 
             randomizer.setSeed(12345)
-            local first = math.random(1, 100)
+            local first = utils.randomInRange(1, 100)
 
             randomizer.setSeed(12345)
-            local second = math.random(1, 100)
+            local second = utils.randomInRange(1, 100)
 
-            -- Same seed should produce same random number
             assert.are.equal(first, second)
         end)
     end)

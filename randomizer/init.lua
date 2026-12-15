@@ -21,6 +21,10 @@ randomizer._DESCRIPTION =
 -- @function setSeed
 randomizer.setSeed = utils.setSeed
 
+--- uniform integer in [lo, hi] (uses seeded generator after setSeed)
+-- @function randomInRange
+randomizer.randomInRange = utils.randomInRange
+
 --- check if object is a list instance
 -- @function isList
 randomizer.isList = utils.isList
