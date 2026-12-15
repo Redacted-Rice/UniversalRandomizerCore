@@ -24,8 +24,7 @@ function utils.randomInRange(lo, hi)
     end
     seeded_rng_step(_seeded_rng)
     local r = bit32.band(bit32.rshift(_seeded_rng[1], 16), 0x7fff)
-    local rn = (r % RAND_MAX) / RAND_MAX
-    return floor(rn * (hi - lo + 1)) + lo
+    return lo + floor((hi - lo + 1) * r / (RAND_MAX + 1))
 end
 
 --- fisher yates shuffle in place

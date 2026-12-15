@@ -724,6 +724,18 @@ describe("Utils Module", function()
 
             assert.are.equal(first, second)
         end)
+
+        it("should match portable LCG golden vector after setSeed", function()
+            local randomizer = require("randomizer")
+
+            randomizer.setSeed(12345)
+            local draws = {}
+            for _ = 1, 5 do
+                draws[#draws + 1] = utils.randomInRange(1, 100)
+            end
+
+            assert.are.same({ 59, 79, 68, 18, 72 }, draws)
+        end)
     end)
 
     describe("filterArray and filterArrayInPlace", function()
