@@ -16,7 +16,7 @@ Note: Performances, both speed and for large data sets, was not considered
 
 ## Requirements
 
-**Lua 5.2** for native development and testing. This matches **Luaj 3.0.x** (`org.luaj:luaj-jse:3.0.1`), which implements the Lua **5.2.x** language — there is no Luaj release for Lua 5.3 or 5.4. Lua modules in this repo must stay compatible with what Luaj runs in UniversalRandomizerJava.
+**Lua 5.2** for native development and testing. This matches **Luaj 3.0.x** (`org.luaj:luaj-jse:3.0.1`), which implements the Lua **5.2.x** language; there is no Luaj release for Lua 5.3 or 5.4. Lua modules in this repo must stay compatible with what Luaj runs in UniversalRandomizerJava.
 
 ## License
 
@@ -277,21 +277,21 @@ The files will be generated in the `docs` folder.
 
 Requires **Lua 5.2** (same language level as embedded Luaj) and LuaRocks packages for that version (see below). `.busted` uses `lua5.2` on Unix and `lua52` on Windows.
 
-Uses the following modules on LuaRocks:
-- Busted — testing
-- LuaCov — coverage report
-- LuaCheck — static analysis
+### Setup
 
-### Setup (Linux / WSL)
+Install Lua **5.2**, LuaRocks, then dev tools:
 
 ```bash
-sudo apt install lua5.2 liblua5.2-dev
-luarocks install --lua-version=5.2 --local busted
-luarocks install --lua-version=5.2 --local luacov
-luarocks install --lua-version=5.2 --local luacheck
+./install-dev.sh --with-system-deps   # Linux / WSL / CI (apt + luarocks rocks + StyLua)
+./install-dev.sh                      # if lua5.2 and luarocks are already on PATH
 ```
 
-Note: On Windows the busted `.bat` shim may need to be created manually.
+On windows you must install Lua 5.2 and LuaRocks manually. Then run the install dev bat to setup and install the rest
+```bat
+install-dev.bat
+```
+
+`-f` / `-F` use `build/stylua/`, or `stylua` on `PATH`, or `STYLUA`.
 
 ### Running Tests, Coverage, and Static Analysis
 
@@ -302,19 +302,21 @@ chmod +x run.sh   # once
 ./run.sh          # same as ./run.sh -t
 ```
 
-On Windows:
+On Windows, `run.bat` mirrors `run.sh`:
 
 ```bat
 run.bat           REM same as run.bat -t
 ```
 
-Modes:
+Modes (`run.sh` flags - anything else is passed through to **busted** or **luacheck**):
 
 | Flag | Action |
 |------|--------|
-| `-t` | Run tests (default when no mode flag is given) |
-| `-c` | Run tests with coverage |
-| `-s` | Run luacheck static analysis |
+| `-t` | Run tests with **busted** (default when no mode flag is given) |
+| `-c` | Run tests with **busted** and coverage (`luacov`) |
+| `-s` | Run **luacheck** static analysis on the tree |
+| `-f` | Apply **StyLua** formatting (`randomizer/`, `spec/`, `example.lua`) |
+| `-F` | Verify **StyLua** formatting (CI `formatCheck`) |
 
 Run just functional or just unit tests:
 
@@ -424,6 +426,12 @@ On Windows:
 run.bat -s
 ```
 
-### Auto-Formatting
+### Formatting (StyLua)
 
-The lua files was formatted with the default formatting rules using the StyLua Visual Studio plugin
+`.stylua.toml` matches UniversalRandomizerJava. After **Setup**, `run.sh -f` / `run.bat -f` format `randomizer`, `spec`, and `example.lua`. `-F` is format check used by CI
+
+### CI
+
+CI runs the following:
+
+`.github/workflows/ci.yml`: `./install-dev.sh --with-system-deps`, then `./run.sh -F` and `./run.sh -t`.

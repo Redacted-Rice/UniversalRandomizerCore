@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install dev toolchain
+        run: |
+          chmod +x install-dev.sh run.sh
+          ./install-dev.sh --with-system-deps
+
+      - name: formatCheck
+        id: format_check
+        run: ./run.sh -F
+
+      - name: test
+        id: test
+        run: ./run.sh -t
+
+      - name: Summarize verify
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## CI verify"
+            echo ""
+            echo "| Step | Outcome |"
+            echo "|------|---------|"
+            echo "| \`formatCheck\` | ${{ steps.format_check.outcome }} |"
+            echo "| \`test\` | ${{ steps.test.outcome }} |"
+          } >> "${GITHUB_STEP_SUMMARY}"
